@@ -33,7 +33,7 @@ format:
     code-block-border-left: "#1a6f8f"
 
 website:
-  title: "DMDU with Computationally Expensive Models"
+  title: "DDUADS"
   navbar:
     left:
       - text: "Slides"
