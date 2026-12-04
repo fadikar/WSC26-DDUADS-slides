@@ -1,0 +1,9 @@
+/.quarto/
+**/*.quarto_ipynb
+.DS_Store
+.claude/
+
+# Quarto website support files; the deck is self-contained in docs/index.html
+docs/site_libs/
+docs/figures/
+docs/search.json

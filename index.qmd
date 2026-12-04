@@ -1,0 +1,521 @@
+---
+title: "Uncertainty Aware Decision Support with Computationally Expensive Simulation Models"
+subtitle: "A Case Study of HIV Intervention Scenarios"
+author: "Presenter: Arindam Fadikar"
+affiliation: "Decision and Infrastructure Sciences"
+institute: "Argonne National Laboratory"
+# Title-slide background: "Clyde Auditorium & The Hydro" (Scottish Event Campus) by
+# Daniel from Glasgow, CC BY 2.0,
+# https://commons.wikimedia.org/wiki/File:Clyde_Auditorium_%26_The_Hydro_(11122696465).jpg
+title-slide-attributes:
+  data-background-image: figures/title-background.jpg
+  data-background-size: cover
+  data-background-opacity: "0.25"
+format:
+  revealjs:
+    margin: 0.06
+    navigation-mode: linear
+    smaller: true
+    code-fold: false
+    code-overflow: scroll
+    include-after-body:
+      text: |
+        <script>
+        document.querySelector('#title-slide').insertAdjacentHTML('beforeend',
+          '<p class="wsc-badge">Winter Simulation Conference 2026</p><p class="photo-credit">Photo: Daniel from Glasgow, CC BY 2.0</p>');
+        </script>
+execute:
+  echo: false
+  warning: false
+  message: false
+  cache: false
+---
+
+## The DDUADS team {#dduads-team .team-slide background-image="figures/background.jpg" background-opacity="0.15"}
+
+::: {.slide-body}
+```{=html}
+<div class="team-map-frame">
+<div class="team-map">
+<img class="team-geography" src="figures/authors/affiliations-map.svg" alt="US map linking affiliation groups to Lemont, Chicago, Los Angeles, Arlington, and Providence">
+<div class="team-group team-argonne"><h3><img class="team-logo" src="figures/logos/argonne.png" alt="Argonne National Laboratory logo"></h3><p class="team-location">Lemont, Illinois</p><div class="team-people"><div class="team-person"><img src="figures/authors/arindam-fadikar-thumb.jpg" alt="Arindam Fadikar"><span>Arindam Fadikar</span></div><div class="team-person"><img src="figures/authors/nicholson-collier-thumb.jpg" alt="Nicholson Collier"><span>Nicholson Collier</span></div><div class="team-person"><img src="figures/authors/sara-rimer-thumb.jpg" alt="Sara Rimer"><span>Sara Rimer</span></div><div class="team-person"><img src="figures/authors/jonathan-ozik-thumb.jpg" alt="Jonathan Ozik"><span>Jonathan Ozik</span></div></div></div>
+<div class="team-group team-chicago"><h3><img class="team-logo" src="figures/logos/chicago.svg" alt="University of Chicago logo"></h3><p class="team-location">Chicago, Illinois</p><div class="team-people"><div class="team-person"><img src="figures/authors/anna-hotton-thumb.jpg" alt="Anna Hotton"><span>Anna Hotton</span></div><div class="team-person"><img src="figures/authors/john-schneider-thumb.jpg" alt="John Schneider"><span>John Schneider</span></div></div></div>
+<div class="team-group team-causal"><h3><img class="team-logo" src="figures/logos/causalpaths.png" alt="CausalPaths Analytics logo"><span>CausalPaths Analytics</span></h3><p class="team-location">Los Angeles, California</p><div class="team-people"><div class="team-person"><img src="figures/authors/raffaele-vardavas-thumb.jpg" alt="Raffaele Vardavas"><span>Raffaele Vardavas</span></div></div></div>
+<div class="team-group team-rand"><h3><img class="team-logo" src="figures/logos/rand.svg" alt="RAND logo"></h3><p class="team-location">Arlington, Virginia</p><div class="team-people"><div class="team-person"><img src="figures/authors/pedro-nascimento-de-lima-thumb.jpg" alt="Pedro Nascimento de Lima"><span>Pedro Nascimento de Lima</span></div><div class="team-person"><img src="figures/authors/generic-avatar.svg" alt="Generic human head avatar for Kara Jia"><span>Kara Jia</span></div></div></div>
+<div class="team-group team-brown"><h3><img class="team-logo" src="figures/logos/brown.png" alt="Brown University logo"></h3><p class="team-location">Providence, Rhode Island</p><div class="team-people"><div class="team-person"><img src="figures/authors/aditya-khanna-thumb.jpg" alt="Aditya Khanna"><span>Aditya Khanna</span></div></div></div>
+</div>
+</div>
+```
+:::
+
+::: {.notes}
+Author affiliations and institutional locations follow the paper: https://www.medrxiv.org/content/10.64898/2026.04.15.26350970v1.full
+
+Headshots: Jonathan Ozik, Arindam Fadikar, Nicholson Collier, Sara Rimer, Anna Hotton, John Schneider, Pedro Nascimento de Lima, and Raffaele Vardavas from https://www.resumeproject.uchicago.edu/people/ ; Aditya Khanna from https://s4.brown.edu/people/aditya-khanna . Exact image URLs are recorded in figures/authors/sources.json. Kara Jia: no verified public headshot found; generic illustrated avatar used in place of a headshot. Institutional logos: https://www.alcf.anl.gov/promotional-materials/argonne-logo-black ; https://www.brown.edu/ ; https://www.resumeproject.uchicago.edu/people/ (UChicago wordmark); https://causalpathsanalytics.com/ ; https://commons.wikimedia.org/wiki/File:RAND_logo.svg .
+
+US state boundaries: https://github.com/PublicaMundi/MappingAPI/blob/master/data/geojson/us-states.json .
+:::
+
+## Detailed simulations are hard to use for decisions
+
+::: {.slide-body}
+::: {.columns}
+::: {.column width="58%"}
+- Agent-based models represent [heterogeneous people, behaviors, and contact networks]{.hl-blue}, which lets us test counterfactual policies
+- That detail brings [high-dimensional parameter spaces, stochastic outputs, and substantial compute per run]{.hl-red}
+- Projections used for robust decision-making need to [carry uncertainty]{.hl-amber} from parameters, simulator stochasticity, and the approximation methods themselves
+- Few systematic frameworks carry that uncertainty all the way through calibration and scenario analysis
+:::
+::: {.column width="42%"}
+::: {.highlight-box}
+[**Our goal**]{.hl-blue .box-title}
+
+Turn an expensive stochastic simulator into a decision-support tool under a limited computational budget, with uncertainty propagated from data to scenario forecasts.
+:::
+:::
+:::
+:::
+
+::: {.notes}
+~45 s. Set up the tension. The features that make ABMs useful for policy (heterogeneity, networks, behavior) are the same features that make them expensive and hard to calibrate. For this audience, the key point is that decision support needs the full range of plausible outcomes, and that range has to survive every step of the analysis pipeline.
+:::
+
+## The DDUADS workflow {.workflow-slide}
+
+::: {.slide-body}
+::: {.lead}
+[Data Driven, Uncertainty Aware Decision Support]{.hl-blue}
+:::
+
+![](figures/DDUADS-flow-v2-cropped.png){.workflow-diagram fig-align="center"}
+
+::: {.small-note}
+Companion code: [github.com/UChicago-CCHE-Modeling/DDUADS-workflow](https://github.com/UChicago-CCHE-Modeling/DDUADS-workflow/)
+:::
+:::
+
+::: {.notes}
+~1.25 min. Walk left to right through the brown boxes. The first box translates survey data into model inputs with causal inference. Mention it in one sentence and point to backup. Then the three steps this talk covers. (1) Morris screening reduces the full parameter vector to a small set of influential inputs. (2) Simulation-based inference calibrates the reduced model to observed data and returns a posterior. (3) Posterior draws become calibrated model checkpoints, and surrogates built on each checkpoint give scenario forecasts. Each component is established on its own. The contribution is the integration, plus the multi-surrogate step at the end.
+:::
+
+## Case study: INFORM-HIV {.figure-h330}
+
+::: {.slide-body}
+![](figures/imform-hiv.png){fig-align="center"}
+
+::: {.columns}
+::: {.column width="58%"}
+- Agent-based network model of HIV among [Black MSM and transgender women in Chicago]{.hl-blue}
+- Partnership networks and [social determinants of health]{.hl-amber} shape behavior and care
+:::
+::: {.column width="42%"}
+::: {.highlight-box}
+[**Policy question**]{.hl-amber .box-title}
+
+How would [reductions in ART and PrEP use]{.hl-orange} change HIV incidence and prevalence over the next 10 years?
+:::
+:::
+:::
+:::
+
+::: {.notes}
+~1.25 min. Agents carry HIV status, diagnosis, care engagement and viral suppression, PrEP use, and SDOH attributes. ART lowers transmission from HIV-positive agents through viral suppression. PrEP lowers susceptibility among HIV-negative agents. SDOH affect risk behavior, partnerships, and continuity of care, so interventions can act through several pathways. Full model description is in Hotton et al. 2025. The question we use to demonstrate the workflow is a funding-disruption question, which is timely.
+:::
+
+## 1. Survey data to simulator mechanisms
+
+::: {.slide-body}
+::: {.columns}
+::: {.column width="52%"}
+- UConnect longitudinal study (Chicago, 2013–2015) gives individual-level HIV status and SDOH measures
+- Survey variables [do not map one-to-one]{.hl-red} onto mechanisms. The model needs transition probabilities, while the survey gives associations affected by confounding, selection, and measurement error
+- We express the needed quantities as [causal estimands]{.hl-blue} and estimate them with the [g-formula]{.hl-blue}
+- Each factor is a logistic regression on its causal parents, and agents' baseline SDOH states are sampled sequentially
+:::
+::: {.column width="48%"}
+```{dot}
+//| fig-width: 7
+//| fig-height: 3
+digraph sdoh {
+  rankdir=LR;
+  ranksep=0.3;
+  nodesep=0.25;
+  bgcolor="transparent";
+  node [shape=box, style="rounded", fontname="Helvetica", fontsize=18, margin="0.08,0.04"];
+  edge [color="gray50", arrowsize=0.7];
+  L [label="L\nAge"];
+  E [label="E\nEmploy-\nment"];
+  H [label="H\nHousing"];
+  D [label="D\nDepres-\nsion"];
+  S [label="S\nSubstance\nuse"];
+  L -> E; L -> H; L -> D; L -> S;
+  E -> H; E -> D; E -> S;
+  H -> D; H -> S;
+  D -> S;
+}
+```
+
+$$
+\begin{aligned}
+p(H,D,S \mid E,L) &= p(H \mid E,L) \\
+&\quad \times p(D \mid H,E,L) \\
+&\quad \times p(S \mid D,H,E,L)
+\end{aligned}
+$$
+:::
+:::
+:::
+
+::: {.notes}
+The same survey data serve two purposes. They set the baseline SDOH states of the synthetic population so the joint structure matches what was observed, and they govern how SDOH states evolve during the run (for example, incarceration affecting housing). The causal structure itself is in the companion paper. Here the focus is the estimation step. For example, housing instability is logit-inverse of beta0 + beta1 E + beta2 L, with analogous models downstream.
+:::
+
+## 2. Morris screening reduces 21 parameters to 5
+
+::: {.slide-body}
+![](figures/morris_musigma_heatmap_wsc_transposed.png){fig-align="center" width="100%"}
+
+::: {.columns}
+::: {.column width="50%"}
+- Calibrating all 21 inputs would be [costly and weakly identifiable]{.hl-red}
+- [Elementary effects]{.hl-blue} from one-at-a-time perturbations along random trajectories, with 20 trajectories, 6 grid levels, and 440 runs
+- Output is average HIV prevalence over the last 5 years. Inputs are ranked by $\mu^* \times \sigma$
+:::
+::: {.column width="50%"}
+[**Retained for calibration**]{.hl-blue}
+
+| | Parameter |
+|---|---|
+| $\theta_1$ | Transmission probability, insertive partner |
+| $\theta_5$ | Weekly frequency of sex, casual partners |
+| $\theta_6$ | Weekly frequency of sex, main partners |
+| $\theta_{12}$ | PrEP use prevalence |
+| $\theta_{13}$ | Transmission probability, receptive partner |
+:::
+:::
+:::
+
+::: {.notes}
+~1.25 min. mu-star is the mean absolute elementary effect (overall influence). Sigma is the spread (nonlinearity or interactions). Their product gives one composite score per input. Parameters with consistently low scores were fixed. The five that remain define the calibration space. Point at theta-6 and theta-13 in the heatmap as the dominant ones.
+:::
+
+## How Morris screening works {.figure-h320 .explainer}
+
+::: {.slide-body}
+![](figures/morris-explainer.png){fig-align="center"}
+
+::: {.columns}
+::: {.column width="48%"}
+$$
+\mathrm{EE}_i^{(j)} = \frac{f\big(\mathbf{x}^{(j)} + \Delta\,\mathbf{e}_i\big) - f\big(\mathbf{x}^{(j)}\big)}{\Delta}
+$$
+
+$$
+\mu_i^* = \frac{1}{r}\sum_{j=1}^{r}\big|\mathrm{EE}_i^{(j)}\big|, \qquad \sigma_i = \operatorname{sd}_j\big(\mathrm{EE}_i^{(j)}\big)
+$$
+
+:::
+::: {.column width="52%"}
+- Each trajectory moves [one input at a time]{.hl-blue} by $\Delta$ on a $p$-level grid, so $k+1$ runs give one elementary effect per input
+- [Large $\mu^*$]{.hl-blue}: the input matters overall. [Large $\sigma$]{.hl-red}: its effect changes across the space (nonlinearity or interactions)
+- Cost is $r(k+1)$ runs. For INFORM-HIV, $20 \times 22 = 440$
+
+::: {.symbol-key}
+$k$: number of inputs (21 in INFORM-HIV) · $r$: number of trajectories (20) · $p$: grid levels per input (6) · $\Delta = \frac{p}{2(p-1)}$: step size · $\mathbf{e}_i$: unit vector for input $i$
+:::
+:::
+:::
+:::
+
+::: {.notes}
+~1 min. Panel a: each colored path is one trajectory. It starts at a random grid point and changes one input at a time by Delta, so with k inputs it costs k+1 runs and gives one elementary effect per input. Repeat for r trajectories. Panel b screens the same function using all 20 trajectories: the mean absolute effect is mu-star and the standard deviation is sigma. x1 enters linearly, so every elementary effect is the same and sigma is zero. x2 enters through a square, so its effect depends on where you start and sigma is large. An input near the origin would do nothing and could be fixed. For INFORM-HIV, k = 21 and r = 20 give the 440 runs on the previous slide. The figure is reproducible with R/morris_explainer.R.
+:::
+
+## 3. Bayesian calibration with simulation-based inference
+
+::: {.slide-body}
+::: {.columns}
+::: {.column width="55%"}
+- Calibration target is observed HIV prevalence averaged over the last 5 years, [$y_{\text{obs}} = 0.294$]{.hl-orange}
+- Statistical model $y_{\text{obs}} = m(\boldsymbol\theta) + \varepsilon$, where $m(\boldsymbol\theta)$ is the replicate mean of simulated 5-year prevalence
+- $\boldsymbol\theta \mapsto m(\boldsymbol\theta)$ is nonlinear and non-injective, so [many parameter sets fit equally well]{.hl-red}. We estimate the [full posterior]{.hl-blue} $\pi(\boldsymbol\theta \mid y_{\text{obs}})$
+- [Neural posterior estimation (NPE)]{.hl-blue} learns the posterior from simulated $(\boldsymbol\theta_i, m(\boldsymbol\theta_i))$ pairs, avoiding the cost of MCMC or SMC
+:::
+::: {.column width="45%"}
+::: {.highlight-box}
+[**Simulation campaign**]{.hl-blue .box-title}
+
+- Latin hypercube design, $N = 100$ points in the 5-D space
+- $R = 10$ seeds per point, reused across points
+- 1,000 trajectories of 20 simulated years
+:::
+:::
+:::
+:::
+
+::: {.notes}
+~1.5 min. The simulator is treated as an implicit generative model. Draw parameters, simulate, and train a neural conditional density estimator on the pairs. The sequential variant concentrates new simulations near parameter values that produce prevalence close to 29.4%. Common random numbers across design points control stochastic variability.
+:::
+
+## How neural posterior estimation works {.figure-h305 .explainer}
+
+::: {.slide-body}
+![](figures/sbi-explainer.png){fig-align="center"}
+
+::: {.columns}
+::: {.column width="48%"}
+$$
+\begin{aligned}
+\text{simulate:}&\quad \boldsymbol\theta_i \sim \pi(\boldsymbol\theta), \; y_i = m(\boldsymbol\theta_i) + \varepsilon_i, \; i = 1,\dots,N \\[4pt]
+\text{train:}&\quad \hat\phi = \arg\max_\phi \sum_{i=1}^{N} \log q_\phi(\boldsymbol\theta_i \mid y_i) \\[4pt]
+\text{infer:}&\quad \pi(\boldsymbol\theta \mid y_{\text{obs}}) \approx q_{\hat\phi}(\boldsymbol\theta \mid y_{\text{obs}})
+\end{aligned}
+$$
+
+::: {.symbol-key}
+Toy example: $m(\theta) = \theta^2 + 0.15\,\theta$. Here $q_\phi$ is a two-component Gaussian mixture in place of a neural network
+:::
+:::
+::: {.column width="52%"}
+- [No likelihood needed]{.hl-blue}: only simulator runs, so the stochastic model is used as a black box
+- $q_\phi$ is a [neural conditional density]{.hl-blue}, such as a normalizing flow. Maximizing the log-likelihood minimizes the expected KL divergence to the true posterior
+- A [non-injective]{.hl-red} $m$ gives a multimodal posterior, which $q_\phi$ captures (panel b)
+
+:::
+:::
+:::
+
+::: {.notes}
+~1 min. Three steps. Simulate: draw parameters from the prior and run the simulator, which gives pairs of parameters and outputs. Train: fit a conditional density q of theta given y to those pairs by maximum likelihood. No likelihood of the simulator is ever written down. Infer: plug in the observed value. Panel a shows the toy simulator; the blue points are runs whose output lands near y_obs. Panel b shows the learned posterior at y_obs against the exact one. Because the toy m is non-injective, two regions of theta explain the data equally well, and the learned density finds both modes. This is the same situation as INFORM-HIV on the previous slide. In the toy, q is a small mixture model so the script needs no deep-learning packages; the paper uses a neural network. The figure is reproducible with R/sbi_explainer.R.
+:::
+
+## Calibration recovers many plausible model states {.figure-h455}
+
+::: {.slide-body}
+![](figures/calibrated_full_panel_wsc.png){fig-align="center"}
+
+- The posterior is [multimodal with nonlinear dependence]{.hl-amber}, and forward runs from 100 draws × 10 replicates center on the [29.4% target]{.hl-orange}
+- It acts as a [data-constrained ensemble of plausible model states]{.hl-blue}, and each policy option is evaluated across all of them
+:::
+
+::: {.notes}
+~2 min. Left panel is the pairwise posterior. Marginals are multimodal for at least two parameters, and the pairwise plots show several high-density regions. A single best-fit parameter set would hide this structure. Middle panel: light gray is the prior LHS ensemble, which spans roughly 10 to 50 percent prevalence. Calibrated runs collapse onto the target. Right panel is the distribution of calibrated prevalence at year 20 with the target in red.
+
+Spend time on the left panel. Point at one or two compensating pairs. For example, PrEP use and insertive transmissibility trend together, so more PrEP can be offset by higher per-act risk and still reach the same prevalence. Steady-partner sex frequency and insertive transmissibility trade off the other way. These are different explanations of the same epidemic, and they can respond differently to the same policy change.
+
+DMDU link. In exploratory modeling we evaluate policies across an ensemble of plausible futures. Here the ensemble is constrained by data, and the rest of the talk evaluates every policy across all of it.
+:::
+
+## 4. Scenario exploration from calibrated checkpoints {.figure-h430}
+
+::: {.slide-body}
+::: {.columns}
+::: {.column width="55%"}
+- Save 100 posterior trajectories as [**checkpointed system states**]{.hl-blue} at year 20, the end of the historical period
+- Each checkpoint is an initial condition for 10-year forward runs under reductions $(r_{\text{ART}}, r_{\text{PrEP}})$
+- Projections inherit uncertainty in both [parameters and latent epidemic state]{.hl-amber}
+- Direct simulation cost [grows linearly]{.hl-red} with the number of scenarios and the number of posterior samples, which rules out a fine scan of the 2-D decision space
+:::
+::: {.column width="45%"}
+::: {.highlight-box}
+[**Illustrative cost**]{.hl-red .box-title}
+
+A 10 × 10 scenario grid × 100 checkpoints × 10 replicates is [100,000 runs]{.hl-orange}, and it still only covers grid points.
+:::
+
+![](figures/calibrated_trajectories_wsc.png){fig-align="center"}
+:::
+:::
+:::
+
+::: {.notes}
+~1 min. Starting every scenario from a single calibrated snapshot would discard the posterior. Checkpoints keep the full epidemiological state, so each forward run starts from a state that is consistent with the data. The cost example on the right is an illustration, not a number from the paper. It motivates the surrogate step.
+:::
+
+## Multi-surrogate: one Gaussian process per checkpoint
+
+::: {.slide-body}
+::: {.columns}
+::: {.column width="44%"}
+- For each checkpoint, [GP surrogates]{.hl-blue} map $\mathbf{u} = (r_{\text{ART}}, r_{\text{PrEP}})$ to 10-year prevalence and incidence trajectories
+- Training uses a 20-point LHS × 10 replicates per checkpoint
+- Trajectories are compressed with an [SVD basis]{.hl-blue}, $\mathbf{y}(\mathbf{u}) \approx \Phi\,\mathbf{w}(\mathbf{u})$, with independent GPs on the weights
+:::
+::: {.column width="56%"}
+Predictions are [marginalized over the posterior ensemble]{.hl-amber}
+
+$$
+p(\mathbf{y}(\mathbf{u}) \mid y_{\text{obs}}) = \int p_{\text{GP}}(\mathbf{y}(\mathbf{u}) \mid \boldsymbol\theta)\, \pi(\boldsymbol\theta \mid y_{\text{obs}})\, d\boldsymbol\theta
+$$
+
+- Monte Carlo over the $K = 100$ checkpoints, pooling GP predictive draws
+- The result is a [mixture of Gaussians]{.hl-amber} that can be skewed or multimodal
+- It combines [calibration uncertainty, surrogate error, and simulator stochasticity]{.hl-green}
+:::
+:::
+:::
+
+::: {.notes}
+~1.5 min. This is the novel piece. Each surrogate is conditional on one calibrated model state. Pooling across surrogates is the Monte Carlo approximation of the integral. Because each GP prediction is Gaussian, the pooled predictive is a Gaussian mixture, which can represent skewed or multimodal outcome distributions without assuming a form in advance. Once trained, the surrogates give predictions anywhere in the continuous ART-by-PrEP space at negligible cost.
+:::
+
+## How PCA-based emulation of trajectories works {.explainer .pca-explainer}
+
+::: {.slide-body}
+$$
+\mathbf{f}^{\text{sim}}(\mathbf{u}) = \underbrace{\boldsymbol\phi_0}_{\text{mean}} + \sum_{k=1}^{p} \underbrace{\boldsymbol\phi_k}_{\text{basis}} \underbrace{w_k(\mathbf{u})}_{\text{GP}} + \boldsymbol\epsilon
+$$
+
+![](figures/pca-emulator-explainer.png){fig-align="center"}
+:::
+
+::: {.notes}
+~1 min. Top left: 200 simulated 10-year trajectories from a toy model, from a 20-point design over u = (r_ART, r_PrEP) with 10 replicates each. The blue line is the mean, phi-zero. The SVD of the centred runs gives the basis functions: PC1 is the overall level of the response, PC2 is how fast it gets there. Together they capture 99.9% of the variance. Each run is now summarized by two weights, and we fit one Gaussian process to each weight as a function of u (bottom left and middle). At a new scenario, we predict the weights, multiply by the basis, and add the mean to get a whole trajectory with an uncertainty band (bottom right). In the paper this is done separately for each calibrated checkpoint. The figure is reproducible with R/pca_emulator_explainer.R.
+:::
+
+## Projections carry posterior uncertainty forward {.tall-figure}
+
+::: {.slide-body}
+::: {.columns}
+::: {.column width="45%"}
+![](figures/surrogate_prevalence_all_instances_with_checkpoint_wsc.png){fig-align="center" height="760"}
+:::
+::: {.column width="55%"}
+- Example scenario with a [60% ART reduction and a 40% PrEP reduction]{.hl-orange}
+- Gray lines before year 20 are calibrated histories. The red segment marks 29.4% prevalence at the checkpoint
+- [Colored bands]{.hl-blue} are surrogate predictions from five representative checkpoints. Gray lines after year 20 are the remaining checkpoints
+- The predictive distribution [pools all post-checkpoint trajectories]{.hl-green}
+:::
+:::
+:::
+
+::: {.notes}
+~1 min. Prevalence climbs from about 30% to roughly 45 to 55% by year 30 in this severe scenario. Visually, the spread across checkpoints is wider than the band within any single checkpoint, which is why projecting from one calibrated state would understate uncertainty.
+:::
+
+## Exploring the ART × PrEP decision space {.tall-figure}
+
+::: {.slide-body}
+::: {.columns}
+::: {.column width="45%"}
+![](figures/predicted_incidence_heatmap_with_uncertainty_wsc.png){fig-align="center" height="760"}
+:::
+::: {.column width="55%"}
+Mean HIV incidence per 100 person-years, 10 years after the checkpoint
+
+| Scenario | Incidence |
+|---|---|
+| No change | 4.60 |
+| 20% ART reduction | 6.04 |
+| 20% ART + 20% PrEP reduction | 6.14 |
+| 40% ART + 40% PrEP reduction | [**9.44**]{.hl-red} |
+
+- 40% cuts to both [roughly double incidence]{.hl-red}
+- PrEP reductions [matter little while ART is maintained]{.hl-blue}, and [matter more as ART falls]{.hl-amber}
+- This is a demonstration. PrEP was allocated at random, so its effect is likely underestimated
+:::
+:::
+:::
+
+::: {.notes}
+~2 min. Reductions are phased in over one year and held for nine. Each heatmap cell shows the mean and spread over posterior samples and surrogate uncertainty. The whole map comes from the surrogates, so filling in a new cell costs almost nothing.
+
+Read the gradient. Moving left (less ART) raises incidence steeply. Moving down (less PrEP) has a small effect at full ART and a larger one when ART is low. In the right-hand column, the full range of PrEP cuts moves incidence from about 4.7 to 5.9. In the left-hand column, it moves from about 10.8 to 12.9. This fits the expectation that PrEP matters more where incidence is higher or viral suppression lower.
+
+Then point at the ± values. The spread is smallest toward the upper right (about ±0.8 to ±1.2) and largest in the bottom-left corner (about ±2.4). For a decision-maker, the deepest cuts are both the worst outcomes and the least certain ones. These are readings from the figure, not statements from the paper.
+
+Caveat. Results depend on assumptions about adherence, baseline coverage, and how PrEP is distributed.
+:::
+
+## Takeaways and next steps
+
+::: {.slide-body}
+::: {.columns}
+::: {.column width="55%"}
+- DDUADS chains [sensitivity screening, SBI calibration, and multi-surrogate scenario exploration]{.hl-blue} into one pipeline
+- Calibration yields an [ensemble of plausible model states]{.hl-amber}, and every projection is marginalized over that ensemble
+- Surrogates turn a handful of scenario runs per checkpoint into a [continuous, uncertainty-aware map]{.hl-green} of the decision space
+- Nothing in the workflow is specific to HIV
+:::
+::: {.column width="45%"}
+::: {.highlight-box}
+[**For Decision makeing under uncertainty**]{.hl-green .box-title}
+
+Expensive models can take part in exploratory analysis. Each policy is evaluated across a data-constrained ensemble of model states, and the surrogates make a wide scan of the policy levers affordable.
+:::
+
+::: {.highlight-box}
+[**Next steps**]{.hl-amber .box-title}
+
+- Trajectory-oriented calibration in place of a single summary statistic
+- Shared or hierarchical surrogates so cost does not grow with the number of posterior samples
+:::
+:::
+:::
+:::
+
+::: {.notes}
+~1.25 min. Close on the integration point, then the DMDU box. Possible questions to prepare for: (a) Why a Bayesian posterior in a deep-uncertainty setting? The posterior describes which model states are consistent with the data. The policy levers are explored over a continuous space without assigning them probabilities. (b) How much does the summary-statistic calibration miss? That is the motivation for trajectory-oriented approaches. (c) Scalability of 100 separate GPs, which is the second next step.
+:::
+
+## Thank you
+
+::: {.slide-body}
+::: {.columns}
+::: {.column width="60%"}
+[**Questions?**]{.hl-blue}
+
+Paper: [doi.org/10.64898/2026.04.15.26350970](https://doi.org/10.64898/2026.04.15.26350970)
+
+Code: [github.com/UChicago-CCHE-Modeling/DDUADS-workflow](https://github.com/UChicago-CCHE-Modeling/DDUADS-workflow/)
+:::
+::: {.column width="40%"}
+::: {.small-note}
+Fadikar, A., A. Hotton, P. Nascimento de Lima, et al. 2026. "Uncertainty Aware Decision Support with Computationally Expensive Simulation Models: A Case Study of HIV Intervention Scenarios." medRxiv preprint. To appear in Proceedings of the 2026 Winter Simulation Conference, Glasgow, December 2026.
+
+Joint work with Anna Hotton, Pedro Nascimento de Lima, Raffaele Vardavas, Nicholson Collier, Kara Jia, Sara Rimer, Aditya Khanna, John Schneider, and Jonathan Ozik.
+
+Funded by NIH/NIDA (R01DA057350) and the U.S. Department of Energy, Office of Science (DE-AC02-06CH11357). Computing resources provided in part by the University of Chicago Research Computing Center.
+:::
+:::
+:::
+:::
+
+# Backup {.backup-divider background-color="#0d485e"}
+
+## Sources of uncertainty in the projections
+
+::: {.slide-body}
+::: {.columns}
+::: {.column width="50%"}
+[**Epistemic**]{.hl-blue}
+
+- Uncertain model parameters
+- Noise in survey data used for inputs
+- Calibration targets
+- Surrogate approximation error
+:::
+::: {.column width="50%"}
+[**Aleatory**]{.hl-amber}
+
+- Intrinsic stochastic variability in simulator dynamics
+:::
+:::
+
+::: {.takeaway}
+All are represented probabilistically and combined through the posterior marginalization.
+:::
+:::
+
+## Assumptions and limitations
+
+::: {.slide-body}
+- Calibration uses a [single low-dimensional summary]{.hl-red} (5-year mean prevalence), which may miss important dynamics
+- Surrogates are [built independently per checkpoint]{.hl-red}, which limits scaling as posterior samples grow
+- Scenario results depend on assumptions about ART and PrEP adherence, baseline coverage, and PrEP allocation (random in this example)
+- Morris screening fixes 16 of 21 inputs, so their uncertainty is not propagated into the projections
+:::
+
+::: {.notes}
+The last bullet is an implication of the design and is not stated in the paper. Drop it if you prefer to stay strictly with the paper's text.
+:::

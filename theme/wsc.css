@@ -1,0 +1,149 @@
+/* Deck-specific additions layered on theme/custom.css.
+   theme/custom.css is kept byte-identical to DMDU-2026-slides; put changes here. */
+
+/* ---------------------------
+   TEXT HELPERS
+---------------------------- */
+
+/* Lead line under a slide title (same look as the style deck's inline lead). */
+.reveal .lead {
+  font-size: 1em;
+  color: #0d485e;
+  margin: 0 0 16px;
+}
+
+/* Closing line at the bottom of a slide (style deck's inline takeaway). */
+.reveal .takeaway {
+  text-align: center;
+  font-size: 1.05em;
+  margin-top: 16px;
+}
+
+.reveal .small-note {
+  font-size: 0.6em;
+  color: #555;
+}
+.reveal .symbol-key {
+  font-size: 0.8em;
+  line-height: 1.45;
+  color: #333;
+  margin-top: 0.4em;
+}
+
+.reveal table {
+  font-size: 0.75em;
+}
+
+/* ---------------------------
+   TITLE SLIDE
+---------------------------- */
+
+.reveal #title-slide .wsc-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 0.9em;
+  font-size: 1.15em;
+  font-weight: 700;
+  color: #1a6f8f;
+}
+.reveal #title-slide .photo-credit {
+  position: absolute;
+  left: 50%;
+  bottom: -40px;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 12px;
+  color: #666;
+}
+.reveal #title-slide .wsc-badge::before {
+  content: "";
+  width: 96px;
+  height: 91px;
+  flex-shrink: 0;
+  background: url("../figures/logos/wsc2026.png") center / contain no-repeat;
+}
+
+/* ---------------------------
+   HIGHLIGHT BOXES (replace Quarto callouts)
+---------------------------- */
+
+.reveal .highlight-box .box-title {
+  font-size: 1.05em;
+}
+.reveal .highlight-box > p:first-child {
+  margin: 0 0 0.4em;
+}
+.reveal .highlight-box > :last-child {
+  margin-bottom: 0;
+}
+.reveal .highlight-box + .highlight-box {
+  margin-top: 18px;
+}
+
+/* ---------------------------
+   FIGURE SLIDES
+---------------------------- */
+
+/* Portrait figures in a column may use more of the body height. */
+.reveal .tall-figure figure img {
+  max-height: 610px;
+}
+
+/* Shorter figures where text sits below the image. */
+.reveal .figure-h330 figure img { max-height: 330px; }
+.reveal .figure-h455 figure img { max-height: 455px; }
+.reveal .figure-h430 figure img { max-height: 430px; }
+.reveal .figure-h320 figure img { max-height: 320px; }
+.reveal .figure-h305 figure img { max-height: 305px; }
+.reveal .explainer .quarto-figure { margin-bottom: 0; }
+.reveal .explainer .column > ul { margin-bottom: 0.2em; }
+.reveal .explainer .symbol-key { margin-top: 0; line-height: 1.3; }
+.reveal .pca-explainer figure img { max-height: 470px; }
+
+/* Inline SVG diagrams (graphviz) stay inside their column. */
+.reveal .column svg {
+  max-width: 100% !important;
+  height: auto;
+}
+
+/* ---------------------------
+   BACKUP DIVIDER
+---------------------------- */
+
+.reveal section.backup-divider h1 {
+  color: #fff !important;
+}
+
+/* ---------------------------
+   TEAM SLIDE
+   The map is laid out on a fixed 1500 x 780 canvas and scaled into
+   the 1440 x 810 deck. The frame reserves the scaled footprint.
+---------------------------- */
+
+.reveal .team-map-frame { position: relative; width: 1230px; height: 640px; margin: 0 auto; }
+.reveal .team-map { position: absolute; top: 0; left: 0; width: 1500px; height: 780px; margin: 0; transform: scale(0.82); transform-origin: top left; }
+.reveal .team-geography { position: absolute; inset: 0; width: 1500px; height: auto; aspect-ratio: 1500 / 680; object-fit: contain; max-width: none; max-height: none; margin: 0; }
+.reveal .team-group { position: absolute; text-align: center; }
+.reveal .team-map .team-group h3 { display: flex; align-items: center; justify-content: center; gap: 16px; height: 72px; margin: 0 0 5px; font-size: 24px !important; line-height: 1.2; color: var(--team-color); }
+.reveal .team-group h3 .team-logo { display: block; width: auto; height: auto; object-fit: contain; margin: 0; border: 0; border-radius: 0; flex-shrink: 0; }
+/* Size each original mark by its proportions, rather than using a common scale. */
+.reveal .team-argonne h3 .team-logo { width: 280px; max-width: 280px; max-height: 72px; }
+.reveal .team-chicago h3 .team-logo { width: 310px; max-width: 310px; max-height: 72px; }
+.reveal .team-brown h3 .team-logo { width: 150px; max-width: 150px; max-height: 72px; }
+.reveal .team-rand h3 .team-logo { width: 70px; max-width: 70px; max-height: 70px; }
+.reveal .team-causal h3 .team-logo { width: 72px; max-width: 72px; max-height: 70px; }
+.reveal .team-location { font-size: 18px; color: #666; margin: 0 0 12px; }
+.reveal .team-people { display: flex; justify-content: center; gap: 20px; }
+.reveal .team-person { width: 135px; font-size: 20px; line-height: 1.15; }
+.reveal .team-person img { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin: 0 auto 8px; border: 3px solid var(--team-color); display: block; }
+.reveal .team-person > span:last-child { display: block; }
+.reveal .team-argonne { --team-color: #1f4e79; left: 0; top: 0; width: 470px; }
+.reveal .team-chicago { --team-color: #800000; left: 920px; top: 0; width: 400px; }
+.reveal .team-causal { --team-color: #9a6735; left: 30px; top: 480px; width: 420px; }
+.reveal .team-rand { --team-color: #315d6b; left: 555px; top: 480px; width: 410px; }
+.reveal .team-brown { --team-color: #744c78; left: 1080px; top: 480px; width: 380px; }
+
+.reveal .team-argonne .team-people { display: grid; grid-template-columns: repeat(3, 135px); justify-content: center; column-gap: 20px; row-gap: 18px; }
+.reveal .team-argonne .team-person:last-child { grid-column: 2; }
