@@ -14,7 +14,7 @@ title-slide-attributes:
 format:
   revealjs:
     margin: 0.06
-    navigation-mode: linear
+    navigation-mode: vertical
     smaller: true
     code-fold: false
     code-overflow: scroll
@@ -23,6 +23,16 @@ format:
         <script>
         document.querySelector('#title-slide').insertAdjacentHTML('beforeend',
           '<p class="wsc-badge">Winter Simulation Conference 2026</p><p class="photo-credit">Photo: Daniel from Glasgow, CC BY 2.0</p>');
+        Reveal.on('fragmentshown', function(e) {
+          if (e.fragment && e.fragment.classList.contains('tutorial-shoutout')) {
+            document.getElementById('takeaways').classList.add('tutorial-spotlight');
+          }
+        });
+        Reveal.on('fragmenthidden', function(e) {
+          if (e.fragment && e.fragment.classList.contains('tutorial-shoutout')) {
+            document.getElementById('takeaways').classList.remove('tutorial-spotlight');
+          }
+        });
         </script>
 execute:
   echo: false
@@ -199,37 +209,6 @@ The same survey data serve two purposes. They set the baseline SDOH states of th
 ~1.25 min. mu-star is the mean absolute elementary effect (overall influence). Sigma is the spread (nonlinearity or interactions). Their product gives one composite score per input. Parameters with consistently low scores were fixed. The five that remain define the calibration space. Point at theta-6 and theta-13 in the heatmap as the dominant ones.
 :::
 
-## How Morris screening works {.figure-h320 .explainer}
-
-::: {.slide-body}
-![](figures/morris-explainer.png){fig-align="center"}
-
-::: {.columns}
-::: {.column width="48%"}
-$$
-\mathrm{EE}_i^{(j)} = \frac{f\big(\mathbf{x}^{(j)} + \Delta\,\mathbf{e}_i\big) - f\big(\mathbf{x}^{(j)}\big)}{\Delta}
-$$
-
-$$
-\mu_i^* = \frac{1}{r}\sum_{j=1}^{r}\big|\mathrm{EE}_i^{(j)}\big|, \qquad \sigma_i = \operatorname{sd}_j\big(\mathrm{EE}_i^{(j)}\big)
-$$
-
-:::
-::: {.column width="52%"}
-- Each trajectory moves [one input at a time]{.hl-blue} by $\Delta$ on a $p$-level grid, so $k+1$ runs give one elementary effect per input
-- [Large $\mu^*$]{.hl-blue}: the input matters overall. [Large $\sigma$]{.hl-red}: its effect changes across the space (nonlinearity or interactions)
-- Cost is $r(k+1)$ runs. For INFORM-HIV, $20 \times 22 = 440$
-
-::: {.symbol-key}
-$k$: number of inputs (21 in INFORM-HIV) · $r$: number of trajectories (20) · $p$: grid levels per input (6) · $\Delta = \frac{p}{2(p-1)}$: step size · $\mathbf{e}_i$: unit vector for input $i$
-:::
-:::
-:::
-:::
-
-::: {.notes}
-~1 min. Panel a: each colored path is one trajectory. It starts at a random grid point and changes one input at a time by Delta, so with k inputs it costs k+1 runs and gives one elementary effect per input. Repeat for r trajectories. Panel b screens the same function using all 20 trajectories: the mean absolute effect is mu-star and the standard deviation is sigma. x1 enters linearly, so every elementary effect is the same and sigma is zero. x2 enters through a square, so its effect depends on where you start and sigma is large. An input near the origin would do nothing and could be fixed. For INFORM-HIV, k = 21 and r = 20 give the 440 runs on the previous slide. The figure is reproducible with R/morris_explainer.R.
-:::
 
 ## 3. Bayesian calibration with simulation-based inference
 
@@ -257,37 +236,6 @@ $k$: number of inputs (21 in INFORM-HIV) · $r$: number of trajectories (20) · 
 ~1.5 min. The simulator is treated as an implicit generative model. Draw parameters, simulate, and train a neural conditional density estimator on the pairs. The sequential variant concentrates new simulations near parameter values that produce prevalence close to 29.4%. Common random numbers across design points control stochastic variability.
 :::
 
-## How neural posterior estimation works {.figure-h305 .explainer}
-
-::: {.slide-body}
-![](figures/sbi-explainer.png){fig-align="center"}
-
-::: {.columns}
-::: {.column width="48%"}
-$$
-\begin{aligned}
-\text{simulate:}&\quad \boldsymbol\theta_i \sim \pi(\boldsymbol\theta), \; y_i = m(\boldsymbol\theta_i) + \varepsilon_i, \; i = 1,\dots,N \\[4pt]
-\text{train:}&\quad \hat\phi = \arg\max_\phi \sum_{i=1}^{N} \log q_\phi(\boldsymbol\theta_i \mid y_i) \\[4pt]
-\text{infer:}&\quad \pi(\boldsymbol\theta \mid y_{\text{obs}}) \approx q_{\hat\phi}(\boldsymbol\theta \mid y_{\text{obs}})
-\end{aligned}
-$$
-
-::: {.symbol-key}
-Toy example: $m(\theta) = \theta^2 + 0.15\,\theta$. Here $q_\phi$ is a two-component Gaussian mixture in place of a neural network
-:::
-:::
-::: {.column width="52%"}
-- [No likelihood needed]{.hl-blue}: only simulator runs, so the stochastic model is used as a black box
-- $q_\phi$ is a [neural conditional density]{.hl-blue}, such as a normalizing flow. Maximizing the log-likelihood minimizes the expected KL divergence to the true posterior
-- A [non-injective]{.hl-red} $m$ gives a multimodal posterior, which $q_\phi$ captures (panel b)
-
-:::
-:::
-:::
-
-::: {.notes}
-~1 min. Three steps. Simulate: draw parameters from the prior and run the simulator, which gives pairs of parameters and outputs. Train: fit a conditional density q of theta given y to those pairs by maximum likelihood. No likelihood of the simulator is ever written down. Infer: plug in the observed value. Panel a shows the toy simulator; the blue points are runs whose output lands near y_obs. Panel b shows the learned posterior at y_obs against the exact one. Because the toy m is non-injective, two regions of theta explain the data equally well, and the learned density finds both modes. This is the same situation as INFORM-HIV on the previous slide. In the toy, q is a small mixture model so the script needs no deep-learning packages; the paper uses a neural network. The figure is reproducible with R/sbi_explainer.R.
-:::
 
 ## Calibration recovers many plausible model states {.figure-h455}
 
@@ -306,7 +254,7 @@ Spend time on the left panel. Point at one or two compensating pairs. For exampl
 DMDU link. In exploratory modeling we evaluate policies across an ensemble of plausible futures. Here the ensemble is constrained by data, and the rest of the talk evaluates every policy across all of it.
 :::
 
-## 4. Scenario exploration from calibrated checkpoints {.figure-h430}
+## 4. Scenario exploration from calibrated checkpoints {#scenario-exploration .figure-h430}
 
 ::: {.slide-body}
 ::: {.columns}
@@ -373,7 +321,7 @@ $$
 ~1 min. Top left: 200 simulated 10-year trajectories from a toy model, from a 20-point design over u = (r_ART, r_PrEP) with 10 replicates each. The blue line is the mean, phi-zero. The SVD of the centred runs gives the basis functions: PC1 is the overall level of the response, PC2 is how fast it gets there. Together they capture 99.9% of the variance. Each run is now summarized by two weights, and we fit one Gaussian process to each weight as a function of u (bottom left and middle). At a new scenario, we predict the weights, multiply by the basis, and add the mean to get a whole trajectory with an uncertainty band (bottom right). In the paper this is done separately for each calibrated checkpoint. The figure is reproducible with R/pca_emulator_explainer.R.
 :::
 
-## Projections carry posterior uncertainty forward {.tall-figure}
+## Projections carry posterior uncertainty forward {#projections .tall-figure}
 
 ::: {.slide-body}
 ::: {.columns}
@@ -403,16 +351,20 @@ $$
 ::: {.column width="55%"}
 Mean HIV incidence per 100 person-years, 10 years after the checkpoint
 
-| Scenario | Incidence |
-|---|---|
-| No change | 4.60 |
-| 20% ART reduction | 6.04 |
-| 20% ART + 20% PrEP reduction | 6.14 |
-| 40% ART + 40% PrEP reduction | [**9.44**]{.hl-red} |
+| Scenario | Mean incidence | SE |
+|---|---|---|
+| No change | 4.60 | 0.62 |
+| 20% ART reduction | 6.04 | 0.52 |
+| 20% ART + 20% PrEP reduction | 6.14 | 0.46 |
+| 40% ART + 40% PrEP reduction | [**9.44**]{.hl-red} | 0.65 |
 
 - 40% cuts to both [roughly double incidence]{.hl-red}
 - PrEP reductions [matter little while ART is maintained]{.hl-blue}, and [matter more as ART falls]{.hl-amber}
 - This is a demonstration. PrEP was allocated at random, so its effect is likely underestimated
+
+::: {.small-note}
+[ART]{.hl-orange} (antiretroviral therapy) treats HIV in people living with HIV; [PrEP]{.hl-blue} (pre-exposure prophylaxis) prevents infection in people without HIV.
+:::
 :::
 :::
 :::
@@ -427,7 +379,7 @@ Then point at the ± values. The spread is smallest toward the upper right (abou
 Caveat. Results depend on assumptions about adherence, baseline coverage, and how PrEP is distributed.
 :::
 
-## Takeaways and next steps
+## Takeaways and next steps {#takeaways}
 
 ::: {.slide-body}
 ::: {.columns}
@@ -436,15 +388,22 @@ Caveat. Results depend on assumptions about adherence, baseline coverage, and ho
 - Calibration yields an [ensemble of plausible model states]{.hl-amber}, and every projection is marginalized over that ensemble
 - Surrogates turn a handful of scenario runs per checkpoint into a [continuous, uncertainty-aware map]{.hl-green} of the decision space
 - Nothing in the workflow is specific to HIV
+
+::: {.tutorial-shoutout .fragment}
+<span class="tutorial-shoutout-badge">Tutorial</span>
+Trajectory-oriented calibration → hands-on with `adaptive_ts`
+<span class="tutorial-shoutout-when">Wednesday · 8:00–9:30am · CPG — Castle III</span>
+<span class="tutorial-shoutout-sub">Trajectory-Oriented Optimization via Adaptive Thompson Sampling & Grid Refinement — with David O'Gara & Jonathan Ozik</span>
+:::
 :::
 ::: {.column width="45%"}
-::: {.highlight-box}
+::: {.highlight-box #takeaways-dmdu-box}
 [**For Decision makeing under uncertainty**]{.hl-green .box-title}
 
 Expensive models can take part in exploratory analysis. Each policy is evaluated across a data-constrained ensemble of model states, and the surrogates make a wide scan of the policy levers affordable.
 :::
 
-::: {.highlight-box}
+::: {.highlight-box .next-steps-box}
 [**Next steps**]{.hl-amber .box-title}
 
 - Trajectory-oriented calibration in place of a single summary statistic
@@ -461,27 +420,100 @@ Expensive models can take part in exploratory analysis. Each policy is evaluated
 ## Thank you
 
 ::: {.slide-body}
-::: {.columns}
-::: {.column width="60%"}
 [**Questions?**]{.hl-blue}
 
-Paper: [doi.org/10.64898/2026.04.15.26350970](https://doi.org/10.64898/2026.04.15.26350970)
+::: {.qr-row}
+::: {.qr-card}
+![](figures/qr-paper.png){.qr-code fig-alt="QR code for paper" width="210"}
 
-Code: [github.com/UChicago-CCHE-Modeling/DDUADS-workflow](https://github.com/UChicago-CCHE-Modeling/DDUADS-workflow/)
+[**Paper**]{.hl-blue}
+
+[doi.org/10.64898/2026.04.15.26350970](https://doi.org/10.64898/2026.04.15.26350970)
 :::
-::: {.column width="40%"}
-::: {.small-note}
-Fadikar, A., A. Hotton, P. Nascimento de Lima, et al. 2026. "Uncertainty Aware Decision Support with Computationally Expensive Simulation Models: A Case Study of HIV Intervention Scenarios." medRxiv preprint. To appear in Proceedings of the 2026 Winter Simulation Conference, Glasgow, December 2026.
+::: {.qr-card}
+![](figures/qr-dduads-workflow.png){.qr-code fig-alt="QR code for DDUADS workflow repository" width="210"}
 
-Joint work with Anna Hotton, Pedro Nascimento de Lima, Raffaele Vardavas, Nicholson Collier, Kara Jia, Sara Rimer, Aditya Khanna, John Schneider, and Jonathan Ozik.
+[**Code**]{.hl-blue}
+
+[github.com/UChicago-CCHE-Modeling/DDUADS-workflow](https://github.com/UChicago-CCHE-Modeling/DDUADS-workflow/)
+:::
+:::
+
+::: {.thankyou-footer}
+Fadikar, A., A. Hotton, P. Nascimento de Lima, et al. 2026. "Uncertainty Aware Decision Support with Computationally Expensive Simulation Models: A Case Study of HIV Intervention Scenarios." medRxiv preprint. 
 
 Funded by NIH/NIDA (R01DA057350) and the U.S. Department of Energy, Office of Science (DE-AC02-06CH11357). Computing resources provided in part by the University of Chicago Research Computing Center.
 :::
 :::
+
+# Backup {.backup-divider background-color="#0d485e"}
+
+
+
+## How Morris screening works {.figure-h320 .explainer}
+
+::: {.slide-body}
+![](figures/morris-explainer.png){fig-align="center"}
+
+::: {.columns}
+::: {.column width="48%"}
+$$
+\mathrm{EE}_i^{(j)} = \frac{f\big(\mathbf{x}^{(j)} + \Delta\,\mathbf{e}_i\big) - f\big(\mathbf{x}^{(j)}\big)}{\Delta}
+$$
+
+$$
+\mu_i^* = \frac{1}{r}\sum_{j=1}^{r}\big|\mathrm{EE}_i^{(j)}\big|, \qquad \sigma_i = \operatorname{sd}_j\big(\mathrm{EE}_i^{(j)}\big)
+$$
+
+:::
+::: {.column width="52%"}
+- Each trajectory moves [one input at a time]{.hl-blue} by $\Delta$ on a $p$-level grid, so $k+1$ runs give one elementary effect per input
+- [Large $\mu^*$]{.hl-blue}: the input matters overall. [Large $\sigma$]{.hl-red}: its effect changes across the space (nonlinearity or interactions)
+- Cost is $r(k+1)$ runs. For INFORM-HIV, $20 \times 22 = 440$
+
+::: {.symbol-key}
+$k$: number of inputs (21 in INFORM-HIV) · $r$: number of trajectories (20) · $p$: grid levels per input (6) · $\Delta = \frac{p}{2(p-1)}$: step size · $\mathbf{e}_i$: unit vector for input $i$
+:::
+:::
 :::
 :::
 
-# Backup {.backup-divider background-color="#0d485e"}
+::: {.notes}
+~1 min. Panel a: each colored path is one trajectory. It starts at a random grid point and changes one input at a time by Delta, so with k inputs it costs k+1 runs and gives one elementary effect per input. Repeat for r trajectories. Panel b screens the same function using all 20 trajectories: the mean absolute effect is mu-star and the standard deviation is sigma. x1 enters linearly, so every elementary effect is the same and sigma is zero. x2 enters through a square, so its effect depends on where you start and sigma is large. An input near the origin would do nothing and could be fixed. For INFORM-HIV, k = 21 and r = 20 give the 440 runs on the previous slide. The figure is reproducible with R/morris_explainer.R.
+:::
+
+## How neural posterior estimation works {.figure-h305 .explainer}
+
+::: {.slide-body}
+![](figures/sbi-explainer.png){fig-align="center"}
+
+::: {.columns}
+::: {.column width="48%"}
+$$
+\begin{aligned}
+\text{simulate:}&\quad \boldsymbol\theta_i \sim \pi(\boldsymbol\theta), \; y_i = m(\boldsymbol\theta_i) + \varepsilon_i, \; i = 1,\dots,N \\[4pt]
+\text{train:}&\quad \hat\phi = \arg\max_\phi \sum_{i=1}^{N} \log q_\phi(\boldsymbol\theta_i \mid y_i) \\[4pt]
+\text{infer:}&\quad \pi(\boldsymbol\theta \mid y_{\text{obs}}) \approx q_{\hat\phi}(\boldsymbol\theta \mid y_{\text{obs}})
+\end{aligned}
+$$
+
+::: {.symbol-key}
+Toy example: $m(\theta) = \theta^2 + 0.15\,\theta$. Here $q_\phi$ is a two-component Gaussian mixture in place of a neural network
+:::
+:::
+::: {.column width="52%"}
+- [No likelihood needed]{.hl-blue}: only simulator runs, so the stochastic model is used as a black box
+- $q_\phi$ is a [neural conditional density]{.hl-blue}, such as a normalizing flow. Maximizing the log-likelihood minimizes the expected KL divergence to the true posterior
+- A [non-injective]{.hl-red} $m$ gives a multimodal posterior, which $q_\phi$ captures (panel b)
+
+:::
+:::
+:::
+
+::: {.notes}
+~1 min. Three steps. Simulate: draw parameters from the prior and run the simulator, which gives pairs of parameters and outputs. Train: fit a conditional density q of theta given y to those pairs by maximum likelihood. No likelihood of the simulator is ever written down. Infer: plug in the observed value. Panel a shows the toy simulator; the blue points are runs whose output lands near y_obs. Panel b shows the learned posterior at y_obs against the exact one. Because the toy m is non-injective, two regions of theta explain the data equally well, and the learned density finds both modes. This is the same situation as INFORM-HIV on the previous slide. In the toy, q is a small mixture model so the script needs no deep-learning packages; the paper uses a neural network. The figure is reproducible with R/sbi_explainer.R.
+:::
+
 
 ## Sources of uncertainty in the projections
 

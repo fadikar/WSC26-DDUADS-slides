@@ -147,3 +147,154 @@
 
 .reveal .team-argonne .team-people { display: grid; grid-template-columns: repeat(3, 135px); justify-content: center; column-gap: 20px; row-gap: 18px; }
 .reveal .team-argonne .team-person:last-child { grid-column: 2; }
+
+/* Per-slide vertical centering of one column against the adjacent column/figure. */
+.reveal #scenario-exploration .columns,
+.reveal #projections .columns,
+.reveal #takeaways .columns { align-items: center; }
+.reveal #scenario-exploration .columns > .column:first-child,
+.reveal #takeaways .columns > .column:first-child,
+.reveal #projections .columns > .column:last-child {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+}
+
+/* Takeaways: animated tutorial teaser. */
+.reveal .tutorial-shoutout {
+  position: relative;
+  margin-top: 16px;
+  padding: 12px 16px 12px 18px;
+  background: linear-gradient(135deg, #0d485e 0%, #1a6f8f 55%, #257fa6 100%);
+  border-radius: 12px;
+  color: #fff;
+  font-size: 0.58em;
+  line-height: 1.45;
+  box-shadow: 0 6px 20px rgba(13, 72, 94, 0.35);
+  border-left: 5px solid #f0b429;
+  overflow: hidden;
+}
+.reveal .tutorial-shoutout::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.12) 50%, transparent 70%);
+  background-size: 220% 100%;
+  animation: tutorial-shine 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes tutorial-shine {
+  0% { background-position: 120% 0; }
+  100% { background-position: -40% 0; }
+}
+.reveal .tutorial-shoutout-badge {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 2px 10px;
+  background: #f0b429;
+  color: #0d485e;
+  font-weight: 800;
+  font-size: 0.85em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+.reveal .tutorial-shoutout-when {
+  display: block;
+  margin-top: 6px;
+  font-weight: 700;
+  font-size: 1.05em;
+  letter-spacing: 0.02em;
+  color: #ffe9a8;
+}
+.reveal .tutorial-shoutout-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.88em;
+  opacity: 0.92;
+  font-style: italic;
+}
+.reveal .tutorial-shoutout code {
+  background: rgba(255,255,255,0.18);
+  color: #fff;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.95em;
+}
+.reveal .tutorial-shoutout.fragment { opacity: 0; transform: translateY(8px); }
+.reveal .tutorial-shoutout.fragment.visible { opacity: 1; transform: translateY(0); transition: opacity 0.5s ease, transform 0.5s ease; }
+
+/* First Next-steps bullet highlights when the banner appears; rest dims. */
+.reveal #takeaways .next-steps-box li:first-child {
+  transition: opacity 0.4s ease, transform 0.4s ease, background 0.4s ease, box-shadow 0.4s ease;
+}
+.reveal #takeaways .next-steps-box li + li {
+  transition: opacity 0.4s ease;
+}
+/* Keep the hollow-square bullet aligned: don't shift the li's box, just add a soft backdrop. */
+.reveal #takeaways.tutorial-spotlight .next-steps-box li:first-child {
+  background: rgba(26, 111, 143, 0.10);
+  border-radius: 8px;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-right: 8px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  box-shadow: inset 0 0 0 1px rgba(26, 111, 143, 0.18);
+}
+.reveal #takeaways.tutorial-spotlight .next-steps-box li + li,
+.reveal #takeaways.tutorial-spotlight #takeaways-dmdu-box {
+  opacity: 0.32;
+  transition: opacity 0.4s ease;
+}
+/* Dim the left-column takeaway bullets too; keep the banner itself lit. */
+.reveal #takeaways.tutorial-spotlight .column:first-child > ul {
+  opacity: 0.32;
+  transition: opacity 0.4s ease;
+}
+.reveal #takeaways.tutorial-spotlight .column:first-child .tutorial-shoutout {
+  opacity: 1 !important;
+}
+
+/* Thank-you slide: two QR cards side by side + footer strip. */
+.reveal #thank-you .slide-body { justify-content: flex-start; padding-top: 8px; }
+.reveal #thank-you .qr-row {
+  display: flex;
+  justify-content: center;
+  gap: 48px;
+  margin: 18px 0 14px;
+  width: 100%;
+}
+.reveal #thank-you .qr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 310px;
+  padding: 16px 18px 14px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+.reveal #thank-you .qr-card:nth-child(1) { border: 2px solid #1a6f8f; }
+.reveal #thank-you .qr-card:nth-child(2) { border: 2px solid #b86f00; }
+.reveal #thank-you .qr-card .qr-code {
+  display: block;
+  width: 210px;
+  height: auto;
+  margin: 0 0 10px;
+  border: 0;
+  box-shadow: none;
+}
+.reveal #thank-you .qr-card p { margin: 4px 0; font-size: 0.62em; line-height: 1.35; }
+.reveal #thank-you .thankyou-footer {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(13, 72, 94, 0.15);
+  font-size: 0.55em;
+  line-height: 1.5;
+  color: #555;
+  text-align: left;
+}

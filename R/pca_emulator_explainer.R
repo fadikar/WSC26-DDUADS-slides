@@ -118,13 +118,13 @@ lay <- rbind(c(0, 2, 0, 4, 5, 7, 8),
              c(1, 2, 3, 4, 6, 7, 9),
              c(0, 2, 0, 4, 6, 7, 9))
 layout(lay, widths = c(1, 0.22, 1, 0.22, 1, 0.22, 1))
-par(family = "sans", cex.lab = 1.05, cex.main = 1.1, col.main = col_dark,
+par(family = "sans", cex.lab = 1.05, cex.main = 1.85, col.main = col_dark,
     font.main = 2, las = 1, mgp = c(2.2, 0.6, 0), cex.axis = 0.9)
 op_panel <- function(sym) {
   par(mar = c(0, 0, 0, 0)); plot.new()
   text(0.5, 0.5, sym, cex = 4, col = col_dark, font = 2)
 }
-line_mar <- c(3.4, 3.8, 2.4, 0.6)
+line_mar <- c(3.4, 3.8, 3.2, 0.6)
 
 ## 1. emulator prediction at a held-out scenario
 par(mar = line_mar)
@@ -172,13 +172,13 @@ for (k in 1:q) {
   z  <- matrix(gp_predict(gps[[k]], Xg)$mean, length(g))
   zf <- (z[-1, -1] + z[-1, -length(g)] + z[-length(g), -1] +
            z[-length(g), -length(g)]) / 4
-  par(mar = c(1.4, 0.8, 2.4, 0.4))
+  par(mar = c(1.4, 0.8, 3.2, 0.4))
   pm <- persp(g, g, z, theta = -35, phi = 25, expand = 0.75,
               zlim = range(c(z, W[, k])), col = pal[cut(zf, 60)],
               border = "#ffffff55", ticktype = "detailed", nticks = 3,
               cex.axis = 0.7, cex.lab = 0.9,
               xlab = "r_ART", ylab = "r_PrEP", zlab = "")
-  title(main = bquote(bold(w[.(k)](u) ~ "(GP)")), line = 0.6)
+  title(main = bquote(bold(w[.(k)](u) ~ "(GP)")), line = 0.6, cex.main = 1.6)
   pts <- trans3d(U_in[, 1], U_in[, 2], W[, k], pm)
   points(pts, pch = 16, cex = 0.4, col = "#00000066")
 

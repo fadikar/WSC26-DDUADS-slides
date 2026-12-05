@@ -28,6 +28,8 @@ format:
     progress: true
     transition: fade
     navigation-mode: vertical
+    loop: false
+    history: true
     highlight-style: github
     code-block-background: "#f7f9fc"
     code-block-border-left: "#1a6f8f"
