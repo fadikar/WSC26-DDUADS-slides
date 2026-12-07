@@ -41,6 +41,8 @@ execute:
   cache: false
 ---
 
+## {background-image="figures/morning_boxed.png" background-size="contain" background-color="white" #morning-opener .no-header}
+
 ## The DDUADS team {#dduads-team .team-slide background-image="figures/background.jpg" background-opacity="0.15"}
 
 ::: {.slide-body}
@@ -341,29 +343,32 @@ $$
 ~1 min. Prevalence climbs from about 30% to roughly 45 to 55% by year 30 in this severe scenario. Visually, the spread across checkpoints is wider than the band within any single checkpoint, which is why projecting from one calibrated state would understate uncertainty.
 :::
 
-## Exploring the ART × PrEP decision space {.tall-figure}
+## Exploring the ART × PrEP decision space {#artxprep-decision .tall-figure}
 
 ::: {.slide-body}
 ::: {.columns}
-::: {.column width="45%"}
+::: {.column width="40%"}
 ![](figures/predicted_incidence_heatmap_with_uncertainty_wsc.png){fig-align="center" height="760"}
 :::
-::: {.column width="55%"}
+::: {.column width="60%"}
+
 Mean HIV incidence per 100 person-years, 10 years after the checkpoint
 
-| Scenario | Mean incidence | SE |
-|---|---|---|
-| No change | 4.60 | 0.62 |
-| 20% ART reduction | 6.04 | 0.52 |
-| 20% ART + 20% PrEP reduction | 6.14 | 0.46 |
-| 40% ART + 40% PrEP reduction | [**9.44**]{.hl-red} | 0.65 |
+::: {#artxprep-table}
+| Scenario | Mean | SD | Predictive density at year 30 |
+|---|---|---|---|
+| No change | 4.68 | 0.61 | ![](figures/slide14_densities/density_01.svg) |
+| 20% ART reduction | 6.36 | 0.51 | ![](figures/slide14_densities/density_02.svg) |
+| 20% ART + 20% PrEP | 6.56 | 0.49 | ![](figures/slide14_densities/density_03.svg) |
+| 40% ART + 40% PrEP | [**9.22**]{.hl-red} | 0.63 | ![](figures/slide14_densities/density_04.svg) |
+:::
 
 - 40% cuts to both [roughly double incidence]{.hl-red}
 - PrEP reductions [matter little while ART is maintained]{.hl-blue}, and [matter more as ART falls]{.hl-amber}
 - This is a demonstration. PrEP was allocated at random, so its effect is likely underestimated
 
 ::: {.small-note}
-[ART]{.hl-orange} (antiretroviral therapy) treats HIV in people living with HIV; [PrEP]{.hl-blue} (pre-exposure prophylaxis) prevents infection in people without HIV.
+[ART]{.hl-orange} (antiretroviral therapy) treats HIV in people living with HIV; [PrEP]{.hl-blue} (pre-exposure prophylaxis) prevents infection in people without HIV. 
 :::
 :::
 :::
@@ -374,9 +379,11 @@ Mean HIV incidence per 100 person-years, 10 years after the checkpoint
 
 Read the gradient. Moving left (less ART) raises incidence steeply. Moving down (less PrEP) has a small effect at full ART and a larger one when ART is low. In the right-hand column, the full range of PrEP cuts moves incidence from about 4.7 to 5.9. In the left-hand column, it moves from about 10.8 to 12.9. This fits the expectation that PrEP matters more where incidence is higher or viral suppression lower.
 
-Then point at the ± values. The spread is smallest toward the upper right (about ±0.8 to ±1.2) and largest in the bottom-left corner (about ±2.4). For a decision-maker, the deepest cuts are both the worst outcomes and the least certain ones. These are readings from the figure, not statements from the paper.
+Point at the density column. All four densities share the same x-axis (incidence per 100 PY) and vertical scale, so peak height is comparable — it reflects how concentrated the predictive mass is. The thick bar is the 90% credible interval, the solid vertical tick is the median, and the dashed line and dot mark the mean. Emphasize that the 40% + 40% density is shifted far right (roughly double incidence) and is the broadest, so the worst scenario is also the least certain — a risk-relevant point the mean±SD alone hides. The three milder scenarios overlap substantially, which is why PrEP matters little while ART is maintained.
 
-Caveat. Results depend on assumptions about adherence, baseline coverage, and how PrEP is distributed.
+The spread is smallest toward the upper right (about ±0.8 to ±1.2) and largest in the bottom-left corner (about ±2.4). For a decision-maker, the deepest cuts are both the worst outcomes and the least certain ones. These are readings from the figure, not statements from the paper.
+
+Caveat. Results depend on assumptions about adherence, baseline coverage, and how PrEP is distributed. Densities are produced by `R/slide14_predictive_densities.R`, which calls `predict_hiv_composite_surrogate()` from the DDUADS surrogate bundle.
 :::
 
 ## Takeaways and next steps {#takeaways}

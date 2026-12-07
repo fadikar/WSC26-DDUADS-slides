@@ -273,10 +273,11 @@
   align-items: center;
   text-align: center;
   width: 310px;
-  padding: 16px 18px 14px;
+  padding: 0 18px 14px;
   background: #fff;
   border-radius: 12px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
 }
 .reveal #thank-you .qr-card:nth-child(1) { border: 2px solid #1a6f8f; }
 .reveal #thank-you .qr-card:nth-child(2) { border: 2px solid #b86f00; }
@@ -284,11 +285,27 @@
   display: block;
   width: 210px;
   height: auto;
-  margin: 0 0 10px;
+  margin: 10px 0 10px;
   border: 0;
   box-shadow: none;
 }
 .reveal #thank-you .qr-card p { margin: 4px 0; font-size: 0.62em; line-height: 1.35; }
+.reveal #thank-you .qr-card p:has(strong) {
+  order: -1;
+  width: calc(100% + 36px);
+  margin: 0 -18px 0 -18px;
+  padding: 8px 0 9px;
+  background: #0d485e;
+  color: #fff !important;
+  font-size: 0.95em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+.reveal #thank-you .qr-card:nth-child(1) p:has(strong) { background: #1a6f8f; }
+.reveal #thank-you .qr-card:nth-child(2) p:has(strong) { background: #8a5a12; }
+.reveal #thank-you .qr-card p:has(strong) strong,
+.reveal #thank-you .qr-card p:has(strong) .hl-blue { color: #fff !important; }
 .reveal #thank-you .thankyou-footer {
   margin-top: 10px;
   padding-top: 12px;
@@ -298,3 +315,63 @@
   color: #555;
   text-align: left;
 }
+
+/* Hide the (empty) title bar on the full-bleed opener; background image is the content */
+.reveal #morning-opener h2 { display: none !important; }
+.reveal #morning-opener { padding-top: 0 !important; }
+
+/* ---------------------------
+   ART x PrEP decision table with inline density sparklines (Slide 14)
+---------------------------- */
+.reveal #artxprep-decision .slide-body { justify-content: flex-start; padding-top: 6px; }
+
+/* Tighten the two-column gap on this slide so the 60/40 split fits */
+.reveal #artxprep-decision .columns { gap: 10px; }
+
+.reveal #artxprep-table table {
+  width: 100%;
+  font-size: 0.78em;
+  border-collapse: collapse;
+  margin: 6px 0 4px;
+}
+.reveal #artxprep-table th {
+  font-size: 0.88em;
+  font-weight: 700;
+  color: #0d485e;
+  border-bottom: 2px solid #1a6f8f;
+  padding: 4px 6px;
+  text-align: center;
+  white-space: nowrap;
+}
+.reveal #artxprep-table th:first-child { text-align: left; }
+.reveal #artxprep-table td {
+  padding: 3px 6px;
+  border-bottom: 1px solid rgba(0,0,0,0.08);
+  vertical-align: middle;
+  text-align: center;
+}
+.reveal #artxprep-table td:first-child {
+  text-align: left;
+  white-space: nowrap;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+.reveal #artxprep-table tr:last-child td { border-bottom: 2px solid rgba(26,111,143,0.25); }
+
+/* Density sparkline images inside table cells */
+.reveal #artxprep-table td img {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  height: auto;
+  margin: 0 auto;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.reveal #artxprep-table td:last-child {
+  padding-top: 2px;
+  padding-bottom: 2px;
+  width: 42%;
+}
+
